@@ -1,9 +1,9 @@
 name: cpp-cmake-mingw-prebuilt-release-actions-workflow
 on:
   push:
-    # # Sequence of patterns matched against refs/tags
-    # tags:
-    #   - 'v*' # Push events to matching v*, i.e. v1.0, v20.15.10
+    # Sequence of patterns matched against refs/tags
+    tags:
+      - 'v*' # Push events to matching v*, i.e. v1.0, v20.15.10
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -13,8 +13,11 @@ permissions:
     contents: write
     
 jobs:
-  test:
-    runs-on: ubuntu-latest
+  build:
+    strategy:
+      matrix:
+        os: [ ubuntu-latest ] # , [ windows-latest, macos-latest ]
+    runs-on: ${{ matrix.os }}
     env:
       tagName: v5.054
     steps:
@@ -57,9 +60,23 @@ jobs:
         run: |
           autoconf && \
           ./configure --help && \
-          ./configure -static --prefix="$(pwd)/installation" && \
+          ./configure --prefix="$(pwd)/installation" && \
           make -j $(nproc)
           
       - working-directory: verilator
         run: |
           ls -R -A
+
+      - name: Archive Release
+        uses: thedoctor0/zip-release@master
+        with:
+          type: 'zip'
+          directory: "verilator/installation"
+          filename: "verilator-${{ github.ref_name }}-${{ matrix.os }}.zip"
+        
+      - name: Release prebuilt
+        uses: ncipollo/release-action@v1
+        with:
+          artifacts: "verilator/installation/verilator-${{ github.ref_name }}-${{ matrix.os }}.zip"
+          allowUpdates: true
+          token: ${{ secrets.GITHUB_TOKEN }}
