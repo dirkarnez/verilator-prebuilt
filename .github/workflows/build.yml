@@ -1,0 +1,25 @@
+name: cpp-cmake-mingw-prebuilt-release-actions-workflow
+on:
+  push:
+    # # Sequence of patterns matched against refs/tags
+    # tags:
+    #   - 'v*' # Push events to matching v*, i.e. v1.0, v20.15.10
+  
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      tagName: v5.054
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: verilator/verilator
+          ref: \${{ env.tagName }}
+          path: verilator
+          submodules: true
+
+      - working-directory: verilator
+        run: |
+          autoconf
+          ./configure --enable-longtests
+          make -j $(nproc)
