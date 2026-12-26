@@ -61,7 +61,8 @@ jobs:
           autoconf && \
           ./configure --help && \
           ./configure --prefix="$(pwd)/installation" && \
-          make -j $(nproc)
+          make -j $(nproc) && \
+          make install
           
       - working-directory: verilator
         run: |
